@@ -4,21 +4,25 @@
 #include <string.h>  
 #include <ctype.h>   
 
-
+#define MAX_EQUIPES 5000
+#define QNT_PROBLEMAS 14
+#define QNT_INTEGRANTES 3
+#define EQUIPE_INSTITUICAO 50
+#define NOME_INTEGRANTE 100
 
 // Guarda o desempenho de uma equipe em UM problema
 typedef struct {
-  int resolvidos;      // quantidade de problemas resolvidos
+  int resolvido;       // indica se o problema foi resolvido (1 = sim, 0 = nao)
   int minutos;         // tempo total de submissao em minutos
   int qnt_submissoes;  // quantidade total de submissoes
 } DESEMPENHO;
 
 // Guarda todos os dados de uma equipe
 typedef struct{
-  char nome_equipe[51];          // nome da equipe: 50 caracteres + 1 do caractere nulo '\0'
-  char instituicao_origem[51];   // instituicao: 50 caracteres + 1 do caractere nulo '\0'
-  char nome_integrantes[3][101]; // 3 integrantes (linha 0 = pessoa 1, linha 1 = pessoa 2, linha 2 = pessoa 3), 100 caracteres + '\0'
-  DESEMPENHO problemas[14];      // um desempenho para cada problema, de A ate N (14 problemas)
+  char nome_equipe[EQUIPE_INSTITUICAO + 1];          // nome da equipe: 50 caracteres + 1 do caractere nulo '\0'
+  char instituicao_origem[EQUIPE_INSTITUICAO + 1];   // instituicao: 50 caracteres + 1 do caractere nulo '\0'
+  char nome_integrantes[QNT_INTEGRANTES][NOME_INTEGRANTE + 1]; // 3 integrantes (linha 0 = pessoa 1, linha 1 = pessoa 2, linha 2 = pessoa 3), 100 caracteres + '\0'
+  DESEMPENHO problemas[QNT_PROBLEMAS];      // um desempenho para cada problema, de A ate N (14 problemas)
 } EQUIPES;
 
 
@@ -49,7 +53,7 @@ void limpar_nova_linha(char *s){
 // Validacao do nome de pessoa: so letra, espaco, hifen e apostrofo
 int nome_pessoa_valido(char *nome){
   int tamanho = strlen(nome);                  // calcula quantos caracteres o nome tem
-  if(tamanho < 5 || tamanho > 100) return 0;   // fora do limite de 5 a 100 caracteres: invalido (max = 100 e nao 50)
+  if(tamanho < 5 || tamanho > NOME_INTEGRANTE) return 0;   // fora do limite de 5 a 100 caracteres: invalido (max = 100 e nao 50)
 
   int tem_espaco = 0;         // vira 1 quando encontra o primeiro espaco
   int tem_letra_antes = 0;    // vira 1 se houver letra antes do espaco (nome)
@@ -76,7 +80,7 @@ int nome_pessoa_valido(char *nome){
 // Validacao da parte de equipe / instituicao: de 1 a 50 caracteres
 int nome_equipe_instituicao_valido(char *nome){
   int tamanho = strlen(nome);                  // quantidade de caracteres da string
-  return (tamanho >= 1 && tamanho <= 50);      // valido se tiver entre 1 e 50 caracteres
+  return (tamanho >= 1 && tamanho <= EQUIPE_INSTITUICAO);      // valido se tiver entre 1 e 50 caracteres
 }
 
 // Le e valida nome da equipe, instituicao e os 3 integrantes
@@ -105,14 +109,14 @@ void dados_equipe(EQUIPES *equipe){
   printf("Instituicao %s cadastrada com sucesso!\n", equipe->instituicao_origem);     // confirma o cadastro da instituicao
 
   // 3. Valida os 3 INTEGRANTES
-  for(int i = 0; i < 3; i++){                  // repete o processo para cada um dos 3 integrantes
+  for(int i = 0; i < QNT_INTEGRANTES; i++){                  // repete o processo para cada um dos 3 integrantes
     do{                                        // repete ate o nome do integrante ser valido
       printf("Digite o nome do %d integrante:\n", i + 1);                             // pede o nome (i + 1 para mostrar 1, 2 e 3)
       fgets(equipe->nome_integrantes[i], sizeof(equipe->nome_integrantes[i]), stdin); // le o nome do integrante i
       limpar_nova_linha(equipe->nome_integrantes[i]);                                 // tira o '\n' do final
 
       if(!nome_pessoa_valido(equipe->nome_integrantes[i]))                            // se o nome for invalido...
-        printf("Nome invalido! Use somente letras, espaco, hifen e apostrofo, 5 a 100 caracteres, com nome e sobrenome.\n"); // ...explica as regras
+        printf("Nome invalido! Use somente letras, espaco, hifen e apostrofo, 5 a %d caracteres, com nome e sobrenome.\n", NOME_INTEGRANTE); // ...explica as regras
 
     } while(!nome_pessoa_valido(equipe->nome_integrantes[i]));                        // repete enquanto estiver invalido
 
@@ -138,10 +142,17 @@ void cadastro_equipe(EQUIPES equipes[], int *quantidade){
 
       strcpy(equipes[indice].instituicao_origem, nova_equipe.instituicao_origem);
 
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < QNT_INTEGRANTES; i++) {
 
         strcpy(equipes[indice].nome_integrantes[i], nova_equipe.nome_integrantes[i]);
 
+      }
+      
+      //volta o desempenho para zero
+      for (int i = 0; i < QNT_PROBLEMAS; i++) {
+        equipes[indice].problemas[i].qnt_submissoes = 0;    // tava com um bug aqui Daniel, tava zerando o desempenho da equipe temporária, nao da permanente
+        equipes[indice].problemas[i].minutos = 0;
+        equipes[indice].problemas[i].resolvido = 0;
       }
 
       printf("Equipe atualizada com sucesso!\n");
@@ -150,35 +161,34 @@ void cadastro_equipe(EQUIPES equipes[], int *quantidade){
 
         printf("Atualizacao cancelada.\n");
 
-      }
+        }
 
       return;
 
   }
-
-  // inicializa o desempenho da nova equipe
-    for (int i = 0; i < 14; i++) {
-        nova_equipe.problemas[i].qnt_submissoes = 0;
-        nova_equipe.problemas[i].minutos = 0;
-        nova_equipe.problemas[i].resolvidos = 0;
-    }
 
   // se esse trampo todo nao encontrou uma equipe de nome igual, entao ela e nova e sera cadastrada no vetor
   strcpy(equipes[*quantidade].nome_equipe, nova_equipe.nome_equipe);
 
   strcpy(equipes[*quantidade].instituicao_origem, nova_equipe.instituicao_origem);
 
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < QNT_INTEGRANTES; i++) {
 
     strcpy(equipes[*quantidade].nome_integrantes[i], nova_equipe.nome_integrantes[i]);
 
+  }
+
+  for (int i = 0; i < QNT_PROBLEMAS; i++) {
+        equipes[*quantidade].problemas[i].qnt_submissoes = 0;    // tava com um bug aqui Daniel, tava zerando o desempenho da equipe temporária, nao da permanente
+        equipes[*quantidade].problemas[i].minutos = 0;
+        equipes[*quantidade].problemas[i].resolvido = 0;
   }
 
   (*quantidade)++;     // incrementa a quantidade de equipes cadastradas
 
 
   printf("Equipe cadastrada com sucesso!\n");
-} 
+}  
 
 
 
@@ -207,7 +217,7 @@ int veredito_valido(char *veredito){
 
 void realizar_submissao(EQUIPES equipes[], int quantidade) {
 
-    char nome[51];     // armazenar o nome da equipe digitado
+    char nome[EQUIPE_INSTITUICAO + 1];     // armazenar o nome da equipe digitado
     int indice;        // posicao da equipe no vetor
     char problema;     // guardar a letra do problema
     int tempo;         // guardar o tempo da submissao
@@ -270,12 +280,12 @@ void registrar_submissao(EQUIPES *equipe, char problema, int tempo, char veredit
 
     int posicao = problema - 'A'; // A vira 0, B vira 1, n vira 13
 
-    if(equipe->problemas[posicao].resolvidos == 1) return; // se ja foi resolvido, ignora a submissao
+    if(equipe->problemas[posicao].resolvido == 1) return; // se ja foi resolvido, ignora a submissao
 
     equipe->problemas[posicao].qnt_submissoes++; // como chegou aqui o problema nao foi resolvido: conta +1
 
     if(strcmp(veredito, "AC") == 0 || strcmp(veredito, "PE") == 0){ // AC e PE sao os aceitos
-      equipe->problemas[posicao].resolvidos = 1;  // marca o problema como resolvido (1 = sim)
+      equipe->problemas[posicao].resolvido = 1;  // marca o problema como resolvido (1 = sim)
       equipe->problemas[posicao].minutos = tempo; // guarda o tempo em que foi resolvido
     }
 }
@@ -370,7 +380,7 @@ void menu(EQUIPES equipes[], int *quantidade) {
 
 
 int main(){
-  EQUIPES equipes[5000];  // vetor com ate 5000 equipes
+  EQUIPES equipes[MAX_EQUIPES];  // vetor com ate 5000 equipes
     int quantidade = 0;     // quantas equipes ja foram cadastradas
 
     menu(equipes, &quantidade);
