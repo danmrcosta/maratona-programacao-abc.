@@ -43,6 +43,8 @@ void realizar_submissao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
 void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
+void bubble_sort(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade); // nosso algoritimo de ordenacao
+
 void menu(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade);
 
 
@@ -56,9 +58,9 @@ void limpar_nova_linha(char s[]){
 // Limpa o que ficou no buffer de entrada depois de um scanf
 // A gente usa fgets com scanf , tem que ter isso (fflush ta com comportamento indefinido)
 void limpar_buffer(){
-  while (getchar() != '\n');
+  int lixo;
+  while ((lixo = getchar()) != '\n' && lixo != EOF);
 }
-
 
 
 // Validacao do nome de pessoa: so letra, espaco, hifen e apostrofo, com nome e sobrenome
@@ -97,25 +99,23 @@ void dados_equipe(EQUIPES &equipe){
 
   // 1. Valida EQUIPE
   do{
-    printf("Digite o nome da equipe (max 50 caracteres):\n");
+    printf("Digite o nome da equipe (max %d caracteres):\n", EQUIPE_INSTITUICAO);
     fgets(equipe.nome_equipe, sizeof(equipe.nome_equipe), stdin);
     limpar_nova_linha(equipe.nome_equipe);
     if(!nome_equipe_instituicao_valido(equipe.nome_equipe))
-      printf("Nome da equipe deve ter 1 a 50 caracteres!\n");
+      printf("Nome da equipe deve ter 1 a %d caracteres!\n", EQUIPE_INSTITUICAO);
   } while(!nome_equipe_instituicao_valido(equipe.nome_equipe));
 
-  printf("Equipe %s cadastrada com sucesso!\n", equipe.nome_equipe);
 
   // 2. Valida INSTITUICAO
   do{
-    printf("Digite a instituicao de origem (max 50 caracteres):\n");
+    printf("Digite a instituicao de origem (max %d caracteres):\n", EQUIPE_INSTITUICAO);
     fgets(equipe.instituicao_origem, sizeof(equipe.instituicao_origem), stdin);
     limpar_nova_linha(equipe.instituicao_origem);
     if(!nome_equipe_instituicao_valido(equipe.instituicao_origem))
-      printf("Instituicao deve ter 1 a 50 caracteres!\n");
+      printf("Instituicao deve ter 1 a %d caracteres!\n", EQUIPE_INSTITUICAO);
   } while(!nome_equipe_instituicao_valido(equipe.instituicao_origem));
 
-  printf("Instituicao %s cadastrada com sucesso!\n", equipe.instituicao_origem);
 
   // 3. Valida os 3 INTEGRANTES
   for(int i = 0; i < QNT_INTEGRANTES; i++){
@@ -129,8 +129,8 @@ void dados_equipe(EQUIPES &equipe){
 
     } while(!nome_pessoa_valido(equipe.nome_integrantes[i]));
 
-    printf("Integrante %d cadastrado com sucesso!\n", i + 1);
   }
+
 }
 
 
@@ -154,6 +154,10 @@ void cadastro_equipe(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade) {
 
             for (int i = 0; i < QNT_INTEGRANTES; i++) {
                 strcpy(equipes[indice].nome_integrantes[i], nova_equipe.nome_integrantes[i]);
+            }
+            
+            for(int i = 0; i < QNT_PROBLEMAS; i++) {        //escolhemos zerar o desempenho da equipe atualizada
+                equipes[indice].problemas[i] = nova_equipe.problemas[i];
             }
 
             printf("Equipe atualizada com sucesso!\n");
@@ -277,7 +281,7 @@ void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
 
     // Leitura da instituicao
     do {
-        printf("Digite a instituicao (1 a 50 caracteres):\n");
+        printf("Digite a instituicao (1 a %d caracteres):\n", EQUIPE_INSTITUICAO);
 
         if(fgets(instituicao, sizeof(instituicao), stdin) == NULL){
             return;
@@ -286,7 +290,7 @@ void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
         limpar_nova_linha(instituicao);
 
         if(!nome_equipe_instituicao_valido(instituicao)){
-            printf("Instituicao invalida: use de 1 a 50 caracteres.\n");
+            printf("Instituicao invalida: use de 1 a %d caracteres.\n", EQUIPE_INSTITUICAO);
         }
 
     } while(!nome_equipe_instituicao_valido(instituicao));
