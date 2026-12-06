@@ -43,8 +43,6 @@ void realizar_submissao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
 void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
-void bubble_sort(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade); // nosso algoritimo de ordenacao
-
 void menu(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade);
 
 
