@@ -45,6 +45,15 @@ void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
 void menu(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade);
 
+int tempo_total(EQUIPES &equipe);
+
+int conta_resolvidos (EQUIPES &equipe);
+
+void impressao_gabarito( EQUIPES &equipe );
+
+void organizacao_decrescente(EQUIPES (&equipe)[MAX_EQUIPES], int quantidade);
+
+void imprimir_placar(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade);
 
 // Remove o '\n' que o fgets guarda no final da string lida
 void limpar_nova_linha(char s[]){
@@ -258,7 +267,10 @@ void registrar_submissao(EQUIPES &equipe, char problema, int tempo, const char v
 
     int posicao = problema - 'A';   // A vira 0, B vira 1, ..., N vira 13
 
-    if(equipe.problemas[posicao].resolvido == 1) return;   // ja resolvido: ignora a submissao
+    if(equipe.problemas[posicao].resolvido == 1) {
+        printf("Problema ja resolvido, submissao ignorada.\n");
+        return;    
+    };   // ja resolvido: ignora a submissao
 
     equipe.problemas[posicao].qnt_submissoes++;            // ainda nao resolvido: conta +1
 
@@ -266,6 +278,8 @@ void registrar_submissao(EQUIPES &equipe, char problema, int tempo, const char v
       equipe.problemas[posicao].resolvido = 1;
       equipe.problemas[posicao].minutos = tempo;
     }
+
+    printf("Submissao registrada com sucesso!\n");
 }
 
 
@@ -329,6 +343,100 @@ void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
     }
 }
 
+//calcula o tempo de cada equipe
+int tempo_total(EQUIPES &equipe){
+    int total = 0;
+    for(int i=0; i< QNT_PROBLEMAS; i++){
+        if(equipe.problemas[i].resolvido == 1){
+            total += equipe.problemas [i].minutos; // adiciona o tempo
+            total += (equipe.problemas[i].qnt_submissoes - 1 ) * 5;
+        }
+    }
+    return total;
+}
+
+//calcula a quantidade de problemas resolvidos
+int conta_resolvidos (EQUIPES &equipe){
+    int total = 0;
+        for(int i = 0; i < QNT_PROBLEMAS; i++) {
+            if(equipe.problemas[i].resolvido == 1) {
+                total++;
+            }
+        }
+        return total;
+}
+
+void impressao_gabarito( EQUIPES &equipe ){ //verifica cada questao e imprime o resultado correspondente
+    for(int i = 0; i < QNT_PROBLEMAS; i++){
+        if( equipe.problemas[i].resolvido == 1 ){
+            printf(" A");
+        }
+        else if(equipe.problemas[i].qnt_submissoes > 0 ){
+            printf(" X");
+        }
+        else{
+            printf(" -");
+        }
+    }
+}
+
+//organiza as equipes por ordem decrescente de acordo com a nota, e desempata por tempo se necessário
+void organizacao_decrescente(EQUIPES (&equipe)[MAX_EQUIPES], int quantidade){
+    int notas[MAX_EQUIPES];
+    EQUIPES aux;
+    int aux_int;
+    
+    for(int i = 0; i < quantidade; i++){ //salva as notas em um vetor
+        notas[i] = conta_resolvidos(equipe[i]);
+    } 
+    for(int j = 0; j < quantidade - 1; j++){ //bubblesort pra alterar a posicao das equipes e das notas dentdo de seus respectivos vetores, simultaneamente
+        int trocou = 0;
+        for(int i = 0; i < quantidade - 1 - j; i++){
+            if( notas[i] < notas[i+1]){//troca se a nota for  menor
+               aux = equipe[i];
+               equipe[i] = equipe[i+1];
+               equipe[i+1] = aux;
+           
+               aux_int = notas[i];
+               notas[i] = notas[i+1];
+               notas[i+1] = aux_int;
+               
+               trocou = 1;
+             }
+             if( notas[i] == notas[i + 1 ]) {//se a nota empatar
+                 int tempo_e1 = tempo_total(equipe[i]);
+                 int tempo_e2 = tempo_total(equipe[i + 1]);
+                 if(tempo_e1 > tempo_e2){//troca de acordo com o tempo
+                   aux = equipe[i];
+                   equipe[i] = equipe[i+1];
+                   equipe[i+1] = aux;
+           
+                   aux_int = notas[i];
+                   notas[i] = notas[i+1];
+                   notas[i+1] = aux_int;
+                   trocou = 1;
+                 }
+             }
+         }
+         if(trocou == 0) break;
+     }
+}
+
+void imprimir_placar(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
+    organizacao_decrescente(equipes, quantidade); //chama uma funcao pra organizar as equipes
+    printf("Nome da Equipe || Acertos || Tempo || Acertos e Erros de cada questão\n");
+    
+    for(int i = 0; i < quantidade; i++){ //laço que imprime cada linha da tabela
+        printf("%s ", equipes[i].nome_equipe);
+        int acertos = conta_resolvidos(equipes[i]);
+        printf("%d ", acertos);
+        int tempo = tempo_total(equipes[i]);
+        printf("%d ", tempo);
+        impressao_gabarito(equipes[i]);
+        printf("\n");
+    }
+}
+
 void menu(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade){
     int opcao;
 
@@ -377,7 +485,11 @@ void menu(EQUIPES (&equipes)[MAX_EQUIPES], int &quantidade){
                 break;
 
             case 4:
-                printf("Apresentacao do placar ainda nao implementada.\n");
+                if(quantidade == 0){
+                    printf("Nenhuma equipe cadastrada!\n");
+                } else {
+                    imprimir_placar(equipes, quantidade);
+                }
                 break;
 
             case 0:
