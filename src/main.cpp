@@ -215,6 +215,7 @@ void realizar_submissao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade) {
         printf("Digite o nome da equipe:\n");
         fgets(nome, sizeof(nome), stdin);
         limpar_nova_linha(nome);
+        
 
         indice = buscar_equipe(equipes, quantidade, nome);
         if (indice != -1) break;
@@ -338,7 +339,7 @@ void buscar_por_instituicao(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
 
         printf("\nEquipe: %s\n", equipes[e].nome_equipe);
         for(int k = 0; k < QNT_INTEGRANTES; k++){
-            printf("  Integrante %d: %s\n", k + 1, equipes[e].nome_integrantes[k]);
+            printf("Integrante %d: %s\n", k + 1, equipes[e].nome_integrantes[k]);
         }
     }
 }
@@ -369,13 +370,13 @@ int conta_resolvidos (EQUIPES &equipe){
 void impressao_gabarito( EQUIPES &equipe ){ //verifica cada questao e imprime o resultado correspondente
     for(int i = 0; i < QNT_PROBLEMAS; i++){
         if( equipe.problemas[i].resolvido == 1 ){
-            printf(" A");
+            printf("    A");
         }
         else if(equipe.problemas[i].qnt_submissoes > 0 ){
-            printf(" X");
+            printf("    X");
         }
         else{
-            printf(" -");
+            printf("    -");
         }
     }
 }
@@ -424,14 +425,13 @@ void organizacao_decrescente(EQUIPES (&equipe)[MAX_EQUIPES], int quantidade){
 
 void imprimir_placar(EQUIPES (&equipes)[MAX_EQUIPES], int quantidade){
     organizacao_decrescente(equipes, quantidade); //chama uma funcao pra organizar as equipes
-    printf("Nome da Equipe || Acertos || Tempo || Acertos e Erros de cada questão\n");
+    printf("\n%-20s | %-10s | %-10s | %s\n", "Nome da equipe", "Acertos", "Tempo", "Acertos e Erros de cada questao");
     
     for(int i = 0; i < quantidade; i++){ //laço que imprime cada linha da tabela
-        printf("%s ", equipes[i].nome_equipe);
         int acertos = conta_resolvidos(equipes[i]);
-        printf("%d ", acertos);
         int tempo = tempo_total(equipes[i]);
-        printf("%d ", tempo);
+        
+        printf("%-20s | %-10d | %-10d", equipes[i].nome_equipe, acertos, tempo);
         impressao_gabarito(equipes[i]);
         printf("\n");
     }
